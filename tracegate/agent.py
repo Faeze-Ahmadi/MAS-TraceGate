@@ -1,0 +1,145 @@
+
+import json
+
+from tracegate.llm import GroqLLM
+
+
+class Agent:
+    def __init__(
+        self,
+        name: str,
+        system_prompt: str,
+        tools=None,
+        handlers=None,
+        max_steps: int = 10,
+        llm=None,
+    ):
+        if max_steps < 1:
+            raise ValueError("max_steps must be positive")
+
+        self.name = name
+        self.system_prompt = system_prompt
+        self.tools = tools or []
+        self.handlers = handlers or {}
+        self.max_steps = max_steps
+        self.llm = llm if llm is not None else GroqLLM()
+
+    def execute_tool(self, name, arguments):
+        if name not in self.handlers:
+            return {
+                "success": False,
+                "error": f"Unknown tool: {name}",
+            }
+
+        try:
+            if not isinstance(arguments, dict):
+                raise ValueError(
+                    "Tool arguments must be an object"
+                )
+
+            result = self.handlers[name](**arguments)
+
+            return {
+                "success": True,
+                "result": result,
+            }
+
+        except Exception as exc:
+            return {
+                "success": False,
+                "error": type(exc).__name__,
+            }
+
+    def run(self, task: str):
+        messages = [
+            {
+                "role": "system",
+                "content": self.system_prompt,
+            },
+            {
+                "role": "user",
+                "content": task,
+            },
+        ]
+
+        trace = []
+
+        for step in range(1, self.max_steps + 1):
+            response = self.llm.chat(
+                messages,
+                tools=self.tools,
+            )
+
+            tool_calls = response.tool_calls or []
+
+            assistant_message = {
+                "role": "assistant",
+                "content": response.content or "",
+            }
+
+            if not tool_calls:
+                return {
+                    "agent": self.name,
+                    "success": bool(response.content),
+                    "answer": response.content or "",
+                    "steps": step,
+                    "trace": trace,
+                }
+
+            assistant_message["tool_calls"] = [
+                {
+                    "id": call.id,
+                    "type": "function",
+                    "function": {
+                        "name": call.function.name,
+                        "arguments": call.function.arguments,
+                    },
+                }
+                for call in tool_calls
+            ]
+
+            messages.append(assistant_message)
+
+            for call in tool_calls:
+                name = call.function.name
+
+                try:
+                    arguments = json.loads(
+                        call.function.arguments
+                    )
+
+                    result = self.execute_tool(
+                        name,
+                        arguments,
+                    )
+
+                except (ValueError, TypeError):
+                    result = {
+                        "success": False,
+                        "error": "Invalid tool arguments",
+                    }
+
+                trace.append({
+                    "step": step,
+                    "tool": name,
+                    "tool_call_id": call.id,
+                    "success": result["success"],
+                })
+
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": call.id,
+                    "content": json.dumps(
+                        result,
+                        ensure_ascii=False,
+                        default=str,
+                    ),
+                })
+
+        return {
+            "agent": self.name,
+            "success": False,
+            "answer": "Maximum steps reached",
+            "steps": self.max_steps,
+            "trace": trace,
+        }
