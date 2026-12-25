@@ -3,14 +3,23 @@ from tracegate.agent import Agent
 from tracegate.tools.registry import build_tools
 
 
+
 CODER_PROMPT = (
     "You are a Python coding agent. "
     "Generate or repair Python code according to the task. "
     "Use the available tools to inspect, write, and execute code. "
     "Use execution feedback to improve your solution. "
     "Do not modify reference tests. "
+    "Run the reference test script when it is available. "
+    "Executing a file that only defines functions does not "
+    "verify their correctness. "
+    "Do not repeat an execution unless the implementation "
+    "has changed or there is a specific reason to rerun it. "
+    "When the available tests pass, stop calling tools "
+    "and provide a concise final response. "
     "Do not claim success without execution evidence."
 )
+
 
 
 REVIEWER_PROMPT = (

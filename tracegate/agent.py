@@ -1,5 +1,6 @@
 
 import json
+import time
 
 from tracegate.budget import BudgetExceededError
 from tracegate.llm import GroqLLM
@@ -119,6 +120,9 @@ class Agent:
 
             for call in tool_calls:
                 name = call.function.name
+                arguments = None
+
+                start = time.perf_counter()
 
                 try:
                     arguments = json.loads(
@@ -136,21 +140,28 @@ class Agent:
                         "error": "Invalid tool arguments",
                     }
 
+                duration = time.perf_counter() - start
+
+                serialized_result = json.dumps(
+                    result,
+                    ensure_ascii=False,
+                    default=str,
+                )
+
                 trace.append({
                     "step": step,
                     "tool": name,
                     "tool_call_id": call.id,
                     "success": result["success"],
+                    "arguments": arguments,
+                    "result": json.loads(serialized_result),
+                    "duration_seconds": round(duration, 6),
                 })
 
                 messages.append({
                     "role": "tool",
                     "tool_call_id": call.id,
-                    "content": json.dumps(
-                        result,
-                        ensure_ascii=False,
-                        default=str,
-                    ),
+                    "content": serialized_result,
                 })
 
         return {
