@@ -1,4 +1,4 @@
-
+from groq import BadRequestError
 import json
 import time
 
@@ -83,10 +83,40 @@ class Agent:
                         "budget_exhausted": True,
                     }
 
-            response = self.llm.chat(
-                messages,
-                tools=self.tools,
-            )
+            try:
+                response = self.llm.chat(
+                    messages,
+                    tools=self.tools,
+                )
+
+            except BadRequestError as exc:
+                if "tool_use_failed" not in str(exc):
+                    raise
+
+                allowed_tools = ", ".join(
+                    tool["function"]["name"]
+                    for tool in (self.tools or [])
+                )
+
+                trace.append({
+                    "step": step,
+                    "event": "tool_validation_error",
+                    "success": False,
+                    "error": str(exc),
+                })
+
+                messages.append({
+                    "role": "user",
+                    "content": (
+                        "Your previous tool call was invalid. "
+                        "Use only the following available tools: "
+                        f"{allowed_tools}. "
+                        "Follow their exact argument schemas "
+                        "and continue the original task."
+                    ),
+                })
+
+                continue
 
             tool_calls = response.tool_calls or []
 

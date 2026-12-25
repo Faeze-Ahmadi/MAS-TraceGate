@@ -192,9 +192,11 @@ def run_mas_tracegate(workspace, task):
 
 def count_tool_calls(trace):
     return sum(
-        len(entry["result"].get("trace", []))
+        1
         for entry in trace
         if entry["stage"] in {"coding", "review"}
+        for event in entry["result"].get("trace", [])
+        if "tool" in event
     )
 
 
