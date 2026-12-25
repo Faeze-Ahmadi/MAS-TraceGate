@@ -29,7 +29,7 @@ class GroqLLM:
             "model": self.model,
             "messages": messages,
             "temperature": 0.1,
-            "max_completion_tokens": 2048
+            "max_completion_tokens": 1024
         }
 
         if tools:
