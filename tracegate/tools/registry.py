@@ -1,6 +1,4 @@
 
-from pathlib import Path
-
 from tracegate.tools.filesystem import FileSystemTools
 from tracegate.tools.sandbox import DockerSandbox
 
@@ -21,8 +19,12 @@ def make_tool(name, description, properties, required):
     }
 
 
-def build_tools(workspace):
-    filesystem = FileSystemTools(workspace)
+def build_tools(workspace, protected_files=None):
+    filesystem = FileSystemTools(
+        workspace,
+        protected_files=protected_files,
+    )
+
     sandbox = DockerSandbox(workspace)
 
     def run_python(path):
@@ -38,11 +40,7 @@ def build_tools(workspace):
             filesystem.root
         ).as_posix()
 
-        return sandbox.run([
-            "python",
-            "--",
-            relative,
-        ])
+        return sandbox.run(["python", "--", relative])
 
     tools = [
         make_tool(

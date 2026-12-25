@@ -1,11 +1,18 @@
+
 from pathlib import Path
 import re
 
+
 class FileSystemTools:
-    def __init__(self, root: str | Path):
-        self.root = Path(root).resolve()
+    def __init__(self, workspace, protected_files=None):
+        self.root = Path(workspace).resolve()
         self.max_read_chars = 12000
         self.max_matches = 50
+
+        self.protected_files = frozenset(
+            self._safe_path(path)
+            for path in (protected_files or [])
+        )
 
     def _safe_path(self, path: str) -> Path:
         target = (self.root / path).resolve()
@@ -29,10 +36,17 @@ class FileSystemTools:
         return content
 
     def write_file(self, path: str, content: str) -> str:
-        if Path(path).name.lower() == "conftest.py":
+        target = self._safe_path(path)
+
+        if (
+            Path(path).name.lower() == "conftest.py"
+            or target.name.lower() == "conftest.py"
+        ):
             raise ValueError("Modifying conftest.py is not allowed")
 
-        target = self._safe_path(path)
+        if target in self.protected_files:
+            raise PermissionError("Reference file is protected")
+
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
 
@@ -60,12 +74,17 @@ class FileSystemTools:
 
         for file in files:
             try:
+                if not file.resolve().is_relative_to(self.root):
+                    continue
+
                 if file.stat().st_size > 1_000_000:
                     continue
 
                 content = file.read_text(encoding="utf-8")
 
-                for line_number, line in enumerate(content.splitlines(), 1):
+                for line_number, line in enumerate(
+                    content.splitlines(), 1
+                ):
                     if regex.search(line):
                         relative = file.relative_to(self.root)
                         results.append(
