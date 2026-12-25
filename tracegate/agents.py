@@ -28,6 +28,7 @@ def create_coder(
     llm=None,
     max_steps=10,
     protected_files=None,
+    budget=None,
 ):
     tools, handlers = build_tools(
         workspace,
@@ -41,10 +42,16 @@ def create_coder(
         handlers=handlers,
         max_steps=max_steps,
         llm=llm,
+        budget=budget,
     )
 
 
-def create_reviewer(workspace, llm=None, max_steps=5):
+def create_reviewer(
+    workspace,
+    llm=None,
+    max_steps=5,
+    budget=None,
+):
     tools, handlers = build_tools(workspace)
 
     allowed = {"read_file", "grep"}
@@ -68,4 +75,5 @@ def create_reviewer(workspace, llm=None, max_steps=5):
         handlers=reviewer_handlers,
         max_steps=max_steps,
         llm=llm,
+        budget=budget,
     )

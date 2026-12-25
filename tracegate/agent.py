@@ -1,6 +1,7 @@
 
 import json
 
+from tracegate.budget import BudgetExceededError
 from tracegate.llm import GroqLLM
 
 
@@ -13,6 +14,7 @@ class Agent:
         handlers=None,
         max_steps: int = 10,
         llm=None,
+        budget=None,
     ):
         if max_steps < 1:
             raise ValueError("max_steps must be positive")
@@ -23,6 +25,7 @@ class Agent:
         self.handlers = handlers or {}
         self.max_steps = max_steps
         self.llm = llm if llm is not None else GroqLLM()
+        self.budget = budget
 
     def execute_tool(self, name, arguments):
         if name not in self.handlers:
@@ -65,6 +68,20 @@ class Agent:
         trace = []
 
         for step in range(1, self.max_steps + 1):
+            if self.budget is not None:
+                try:
+                    self.budget.consume(self.name)
+
+                except BudgetExceededError:
+                    return {
+                        "agent": self.name,
+                        "success": False,
+                        "answer": "LLM call budget exhausted",
+                        "steps": step - 1,
+                        "trace": trace,
+                        "budget_exhausted": True,
+                    }
+
             response = self.llm.chat(
                 messages,
                 tools=self.tools,

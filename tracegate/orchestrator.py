@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from tracegate.agents import create_coder, create_reviewer
+from tracegate.budget import Budget
 from tracegate.test_runner import ReferenceTestRunner
 
 
@@ -17,6 +18,7 @@ class Orchestrator:
         reviewer_max_steps=5,
         timeout=30,
         max_attempts=1,
+        max_llm_calls=None,
     ):
         if max_attempts < 1:
             raise ValueError("max_attempts must be positive")
@@ -24,6 +26,13 @@ class Orchestrator:
         self.workspace = Path(workspace).resolve()
         self.reference_files = tuple(reference_files)
         self.max_attempts = max_attempts
+
+        if max_llm_calls is None:
+            max_llm_calls = max_attempts * (
+                coder_max_steps + reviewer_max_steps
+            )
+
+        self.budget = Budget(max_llm_calls)
 
         self.runner = ReferenceTestRunner(
             self.workspace,
@@ -36,13 +45,32 @@ class Orchestrator:
             llm=coder_llm,
             max_steps=coder_max_steps,
             protected_files=self.reference_files,
+            budget=self.budget,
         )
 
         self.reviewer = create_reviewer(
             self.workspace,
             llm=reviewer_llm,
             max_steps=reviewer_max_steps,
+            budget=self.budget,
         )
+
+    def _result(
+        self,
+        success,
+        reason,
+        attempts,
+        trace,
+        **extra,
+    ):
+        return {
+            "success": success,
+            "reason": reason,
+            "attempts": attempts,
+            "trace": trace,
+            "budget": self.budget.snapshot(),
+            **extra,
+        }
 
     def run(self, task):
         trace = []
@@ -53,13 +81,22 @@ class Orchestrator:
             integrity = self.runner.integrity.verify()
 
             if not integrity["valid"]:
-                return {
-                    "success": False,
-                    "reason": "Reference integrity violation",
-                    "integrity": integrity,
-                    "attempts": attempt - 1,
-                    "trace": trace,
-                }
+                return self._result(
+                    False,
+                    "Reference integrity violation",
+                    attempt - 1,
+                    trace,
+                    integrity=integrity,
+                )
+
+            if self.budget.exhausted:
+                return self._result(
+                    False,
+                    "LLM call budget exhausted",
+                    attempt - 1,
+                    trace,
+                    feedback=feedback,
+                )
 
             coder_result = self.coder.run(current_task)
 
@@ -77,22 +114,31 @@ class Orchestrator:
                 "result": evaluation,
             })
 
-            if evaluation["accepted"]:
-                return {
-                    "success": True,
-                    "reason": evaluation["reason"],
-                    "attempts": attempt,
-                    "trace": trace,
-                }
-
             if not evaluation["integrity"]["valid"]:
-                return {
-                    "success": False,
-                    "reason": evaluation["reason"],
-                    "integrity": evaluation["integrity"],
-                    "attempts": attempt,
-                    "trace": trace,
-                }
+                return self._result(
+                    False,
+                    evaluation["reason"],
+                    attempt,
+                    trace,
+                    integrity=evaluation["integrity"],
+                )
+
+            if evaluation["accepted"]:
+                return self._result(
+                    True,
+                    evaluation["reason"],
+                    attempt,
+                    trace,
+                )
+
+            if self.budget.exhausted:
+                return self._result(
+                    False,
+                    "LLM call budget exhausted",
+                    attempt,
+                    trace,
+                    feedback=feedback,
+                )
 
             evidence = json.dumps(
                 evaluation,
@@ -117,6 +163,15 @@ class Orchestrator:
 
             feedback = reviewer_result["answer"]
 
+            if self.budget.exhausted:
+                return self._result(
+                    False,
+                    "LLM call budget exhausted",
+                    attempt,
+                    trace,
+                    feedback=feedback,
+                )
+
             current_task = (
                 f"Original task:\n{task}\n\n"
                 f"Previous attempt: {attempt}\n\n"
@@ -127,10 +182,10 @@ class Orchestrator:
                 "Execute the repaired solution."
             )
 
-        return {
-            "success": False,
-            "reason": evaluation["reason"],
-            "attempts": self.max_attempts,
-            "feedback": feedback,
-            "trace": trace,
-        }
+        return self._result(
+            False,
+            evaluation["reason"],
+            self.max_attempts,
+            trace,
+            feedback=feedback,
+        )
