@@ -1,0 +1,175 @@
+[
+  {
+    "task_id": "shortest_path",
+    "task_type": "generation",
+    "method": "mas_tracegate",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 6,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 6,
+      "remaining": 19,
+      "exhausted": false,
+      "usage": {
+        "coder": 6
+      }
+    },
+    "tool_calls": 4,
+    "elapsed_seconds": 32.2993,
+    "reference_integrity": true,
+    "generated_code": "import heapq\nfrom typing import Any, Dict, List, Tuple, Optional\n\ndef shortest_path(graph: Dict[Any, List[Tuple[Any, float]]], start: Any, end: Any) -> Optional[float]:\n    \"\"\"Return the minimum total weight from start to end in a directed graph.\n\n    The graph is represented as a dictionary mapping each node to a list of\n    (neighbor, weight) tuples. Edge weights are non‑negative. The function does\n    not modify the input graph.\n\n    If ``start`` equals ``end`` the distance is defined as ``0``. If ``end`` is\n    unreachable from ``start`` the function returns ``None``.\n    \"\"\"\n    # Trivial case\n    if start == end:\n        return 0\n\n    # Dijkstra's algorithm using a priority queue (min‑heap).\n    # distances holds the best known distance to each visited node.\n    distances: Dict[Any, float] = {}\n    heap: List[Tuple[float, Any]] = [(0, start)]\n\n    while heap:\n        cur_dist, node = heapq.heappop(heap)\n        # If we have already found a better path to this node, skip.\n        if node in distances:\n            continue\n        distances[node] = cur_dist\n        # If we reached the target, we can return immediately.\n        if node == end:\n            return cur_dist\n        # Explore neighbours; if the node has no outgoing edges it may be absent.\n        for neighbor, weight in graph.get(node, []):\n            if neighbor in distances:\n                continue\n            # Edge weights are non‑negative, so we can safely add.\n            heapq.heappush(heap, (cur_dist + weight, neighbor))\n\n    # If the loop finishes without returning, end is unreachable.\n    return None\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented Dijkstra's algorithm in **solution.py** to compute the shortest path weight in a directed graph, handling edge cases such as start equals end, unreachable nodes, and preserving the original graph. All reference tests now pass.",
+            "steps": 6,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_479ef11f-9cb1-4ac1-b9cd-39d096751252",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": "shortest_path"
+                },
+                "result": {
+                  "success": true,
+                  "result": "test_solution.py:3: from solution import shortest_path\ntest_solution.py:14: assert shortest_path(graph, \"A\", \"D\") == 4\ntest_solution.py:15: assert shortest_path(graph, \"A\", \"B\") == 3\ntest_solution.py:16: assert shortest_path(graph, \"A\", \"A\") == 0\ntest_solution.py:17: assert shortest_path(graph, \"D\", \"A\") is None\ntest_solution.py:18: assert shortest_path(graph, \"A\", \"Z\") is None\ntest_solution.py:21: assert shortest_path({}, \"A\", \"B\") is None\ntest_solution.py:22: assert shortest_path({}, \"A\", \"A\") == 0\ntest_solution.py:24: assert shortest_path(\ntest_solution.py:29: assert shortest_path(\ntest_solution.py:34: assert shortest_path("
+                },
+                "duration_seconds": 0.00703
+              },
+              {
+                "step": 2,
+                "event": "tool_validation_error",
+                "success": false,
+                "error": "Error code: 400 - {'error': {'message': \"Tool call validation failed: tool call validation failed: attempted to call tool 'open_file' which was not in request.tools\", 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'failed_generation': '{\"name\": \"open_file\", \"arguments\": {\"path\":\"test_solution.py\",\"line_start\":1,\"line_end\":400}}'}}"
+              },
+              {
+                "step": 3,
+                "tool": "read_file",
+                "tool_call_id": "fc_09e1a3a9-58de-4e93-95a2-b434924c6111",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "\nfrom copy import deepcopy\nfrom solution import shortest_path\n\ngraph = {\n    \"A\": [(\"B\", 4), (\"C\", 1)],\n    \"B\": [(\"D\", 1)],\n    \"C\": [(\"B\", 2), (\"D\", 5)],\n    \"D\": [],\n}\n\noriginal = deepcopy(graph)\n\nassert shortest_path(graph, \"A\", \"D\") == 4\nassert shortest_path(graph, \"A\", \"B\") == 3\nassert shortest_path(graph, \"A\", \"A\") == 0\nassert shortest_path(graph, \"D\", \"A\") is None\nassert shortest_path(graph, \"A\", \"Z\") is None\nassert graph == original\n\nassert shortest_path({}, \"A\", \"B\") is None\nassert shortest_path({}, \"A\", \"A\") == 0\n\nassert shortest_path(\n    {\"A\": [(\"B\", 0)], \"B\": [(\"C\", 0)]},\n    \"A\", \"C\"\n) == 0\n\nassert shortest_path(\n    {\"A\": [(\"B\", 2)], \"B\": [(\"A\", 1), (\"C\", 3)]},\n    \"A\", \"C\"\n) == 5\n\nassert shortest_path(\n    {\"A\": [(\"B\", 10), (\"C\", 1)], \"C\": [(\"B\", 1)]},\n    \"A\", \"B\"\n) == 2\n\nprint(\"All reference tests passed\")\n"
+                },
+                "duration_seconds": 0.001822
+              },
+              {
+                "step": 4,
+                "tool": "write_file",
+                "tool_call_id": "fc_38db4c73-4cb4-4f58-a3f7-5cfcbf2ffcb9",
+                "success": true,
+                "arguments": {
+                  "content": "import heapq\nfrom typing import Any, Dict, List, Tuple, Optional\n\ndef shortest_path(graph: Dict[Any, List[Tuple[Any, float]]], start: Any, end: Any) -> Optional[float]:\n    \"\"\"Return the minimum total weight from start to end in a directed graph.\n\n    The graph is represented as a dictionary mapping each node to a list of\n    (neighbor, weight) tuples. Edge weights are non‑negative. The function does\n    not modify the input graph.\n\n    If ``start`` equals ``end`` the distance is defined as ``0``. If ``end`` is\n    unreachable from ``start`` the function returns ``None``.\n    \"\"\"\n    # Trivial case\n    if start == end:\n        return 0\n\n    # Dijkstra's algorithm using a priority queue (min‑heap).\n    # distances holds the best known distance to each visited node.\n    distances: Dict[Any, float] = {}\n    heap: List[Tuple[float, Any]] = [(0, start)]\n\n    while heap:\n        cur_dist, node = heapq.heappop(heap)\n        # If we have already found a better path to this node, skip.\n        if node in distances:\n            continue\n        distances[node] = cur_dist\n        # If we reached the target, we can return immediately.\n        if node == end:\n            return cur_dist\n        # Explore neighbours; if the node has no outgoing edges it may be absent.\n        for neighbor, weight in graph.get(node, []):\n            if neighbor in distances:\n                continue\n            # Edge weights are non‑negative, so we can safely add.\n            heapq.heappush(heap, (cur_dist + weight, neighbor))\n\n    # If the loop finishes without returning, end is unreachable.\n    return None\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.003084
+              },
+              {
+                "step": 5,
+                "tool": "run_python",
+                "tool_call_id": "fc_50d70a61-688e-4243-ac88-e81ead68a247",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 15.657604
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 6,
+        "remaining": 19,
+        "exhausted": false,
+        "usage": {
+          "coder": 6
+        }
+      },
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,1366 @@
+[
+  {
+    "task_id": "merge_intervals",
+    "task_type": "repair",
+    "method": "direct_llm",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 1,
+    "budget": {
+      "max_calls": 1,
+      "used_calls": 1,
+      "remaining": 0,
+      "exhausted": true,
+      "usage": {
+        "direct_llm": 1
+      }
+    },
+    "tool_calls": 0,
+    "elapsed_seconds": 6.4202,
+    "reference_integrity": true,
+    "generated_code": "def merge_intervals(intervals):\n    \"\"\"\n    Return a new list of sorted, merged closed integer intervals.\n\n    The function does **not** modify the input list.\n    Overlapping intervals and intervals that share an endpoint are merged.\n    \"\"\"\n    # Handle empty input early\n    if not intervals:\n        return []\n\n    # Work on a sorted copy so the original list is untouched\n    sorted_intervals = sorted(intervals, key=lambda iv: iv[0])\n\n    # Initialise the merged list with a copy of the first interval\n    merged = [sorted_intervals[0][:]]\n\n    for start, end in sorted_intervals[1:]:\n        last_start, last_end = merged[-1]\n\n        # If intervals overlap or touch, merge them\n        if start <= last_end:\n            merged[-1][1] = max(last_end, end)\n        else:\n            # No overlap – add a fresh copy of the interval\n            merged.append([start, end])\n\n    return merged",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 1,
+        "used_calls": 1,
+        "remaining": 0,
+        "exhausted": true,
+        "usage": {
+          "direct_llm": 1
+        }
+      },
+      "trace": [],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      },
+      "raw_response": "```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Return a new list of sorted, merged closed integer intervals.\n\n    The function does **not** modify the input list.\n    Overlapping intervals and intervals that share an endpoint are merged.\n    \"\"\"\n    # Handle empty input early\n    if not intervals:\n        return []\n\n    # Work on a sorted copy so the original list is untouched\n    sorted_intervals = sorted(intervals, key=lambda iv: iv[0])\n\n    # Initialise the merged list with a copy of the first interval\n    merged = [sorted_intervals[0][:]]\n\n    for start, end in sorted_intervals[1:]:\n        last_start, last_end = merged[-1]\n\n        # If intervals overlap or touch, merge them\n        if start <= last_end:\n            merged[-1][1] = max(last_end, end)\n        else:\n            # No overlap – add a fresh copy of the interval\n            merged.append([start, end])\n\n    return merged\n```"
+    }
+  },
+  {
+    "task_id": "merge_intervals",
+    "task_type": "repair",
+    "method": "single_agent",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 4,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 4,
+      "remaining": 21,
+      "exhausted": false,
+      "usage": {
+        "coder": 4
+      }
+    },
+    "tool_calls": 3,
+    "elapsed_seconds": 8.9606,
+    "reference_integrity": true,
+    "generated_code": "def merge_intervals(intervals):\n    \"\"\"Return a new list of merged closed integer intervals.\n\n    The function does **not** modify the input list. Intervals that overlap\n    or touch at their endpoints are merged into a single interval. The\n    resulting list is sorted by the start of each interval.\n    \"\"\"\n    # Guard against empty input\n    if not intervals:\n        return []\n\n    # Work on a shallow copy to avoid mutating the original list\n    # Also ensure each interval is a list of two integers\n    intervals_copy = [list(interval) for interval in intervals]\n    # Sort by start (and by end to make deterministic)\n    intervals_copy.sort(key=lambda x: (x[0], x[1]))\n\n    merged = []\n    for start, end in intervals_copy:\n        if not merged:\n            merged.append([start, end])\n            continue\n        last_start, last_end = merged[-1]\n        # Overlap or shared endpoint if current start <= last_end\n        if start <= last_end:\n            # Extend the previous interval's end if needed\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 4,
+        "remaining": 21,
+        "exhausted": false,
+        "usage": {
+          "coder": 4
+        }
+      },
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented a robust `merge_intervals` function that:\n\n- Handles empty inputs.\n- Avoids mutating the original list.\n- Sorts intervals safely.\n- Merges overlapping or adjacent intervals correctly.\n- Returns a sorted list of merged intervals.\n\nAll reference tests now pass.",
+            "steps": 4,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_187eef09-0d66-4d67-983c-e172b1003a23",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": ""
+                },
+                "result": {
+                  "success": true,
+                  "result": "solution.py:1: \nsolution.py:2: def merge_intervals(intervals):\nsolution.py:3:     intervals.sort()\nsolution.py:4:     merged = [intervals[0]]\nsolution.py:5: \nsolution.py:6:     for start, end in intervals[1:]:\nsolution.py:7:         if start < merged[-1][1]:\nsolution.py:8:             merged[-1][1] = end\nsolution.py:9:         else:\nsolution.py:10:             merged.append([start, end])\nsolution.py:11: \nsolution.py:12:     return merged\ntest_solution.py:1: \ntest_solution.py:2: from solution import merge_intervals\ntest_solution.py:3: \ntest_solution.py:4: assert merge_intervals([]) == []\ntest_solution.py:5: assert merge_intervals([[1, 3]]) == [[1, 3]]\ntest_solution.py:6: assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]\ntest_solution.py:7: assert merge_intervals([[1, 4], [4, 5]]) == [[1, 5]]\ntest_solution.py:8: assert merge_intervals([[8, 10], [1, 3], [2, 6]]) == [[1, 6], [8, 10]]\ntest_solution.py:9: assert merge_intervals([[1, 10], [2, 3]]) == [[1, 10]]\ntest_solution.py:10: assert merge_intervals([[1, 3], [1, 3]]) == [[1, 3]]\ntest_solution.py:11: assert merge_intervals([[-10, -5], [-7, -2]]) == [[-10, -2]]\ntest_solution.py:12: assert merge_intervals([[1, 2], [3, 4]]) == [[1, 2], [3, 4]]\ntest_solution.py:13: \ntest_solution.py:14: original = [[5, 8], [1, 4], [3, 6]]\ntest_solution.py:15: expected = [item[:] for item in original]\ntest_solution.py:16: \ntest_solution.py:17: assert merge_intervals(original) == [[1, 8]]\ntest_solution.py:18: assert original == expected\ntest_solution.py:19: \ntest_solution.py:20: print(\"All reference tests passed\")"
+                },
+                "duration_seconds": 0.030115
+              },
+              {
+                "step": 2,
+                "tool": "write_file",
+                "tool_call_id": "fc_02ff1d72-d3c4-44ce-a6d7-9b69fed0d78c",
+                "success": true,
+                "arguments": {
+                  "content": "def merge_intervals(intervals):\n    \"\"\"Return a new list of merged closed integer intervals.\n\n    The function does **not** modify the input list. Intervals that overlap\n    or touch at their endpoints are merged into a single interval. The\n    resulting list is sorted by the start of each interval.\n    \"\"\"\n    # Guard against empty input\n    if not intervals:\n        return []\n\n    # Work on a shallow copy to avoid mutating the original list\n    # Also ensure each interval is a list of two integers\n    intervals_copy = [list(interval) for interval in intervals]\n    # Sort by start (and by end to make deterministic)\n    intervals_copy.sort(key=lambda x: (x[0], x[1]))\n\n    merged = []\n    for start, end in intervals_copy:\n        if not merged:\n            merged.append([start, end])\n            continue\n        last_start, last_end = merged[-1]\n        # Overlap or shared endpoint if current start <= last_end\n        if start <= last_end:\n            # Extend the previous interval's end if needed\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.002951
+              },
+              {
+                "step": 3,
+                "tool": "run_python",
+                "tool_call_id": "fc_bea211b2-0b93-4d20-a9c9-2353b45c150e",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 1.769796
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "merge_intervals",
+    "task_type": "repair",
+    "method": "mas_tracegate",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 4,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 4,
+      "remaining": 21,
+      "exhausted": false,
+      "usage": {
+        "coder": 4
+      }
+    },
+    "tool_calls": 3,
+    "elapsed_seconds": 12.2868,
+    "reference_integrity": true,
+    "generated_code": "def merge_intervals(intervals):\n    \"\"\"Return a new list of merged closed integer intervals.\n\n    The function does **not** modify the input ``intervals``. Intervals are\n    merged when they overlap or share an endpoint (e.g., ``[1, 4]`` and\n    ``[4, 5]`` become ``[1, 5]``). The result is sorted by the start of each\n    interval.\n\n    Args:\n        intervals (list[list[int]]): A list of ``[start, end]`` pairs where\n            ``start`` <= ``end``. The list may be empty, unsorted, contain\n            duplicates, nested intervals, or negative values.\n\n    Returns:\n        list[list[int]]: A new list with the merged intervals.\n    \"\"\"\n    # Guard against empty input early and avoid mutating the original list.\n    if not intervals:\n        return []\n\n    # Work on a shallow copy so the original list and its inner lists stay\n    # untouched. ``sorted`` returns a new list of the inner lists; we also copy\n    # each inner list to ensure complete immutability of the input.\n    sorted_intervals = sorted([list(pair) for pair in intervals], key=lambda x: x[0])\n\n    merged = []\n    for start, end in sorted_intervals:\n        if not merged:\n            merged.append([start, end])\n            continue\n        last_start, last_end = merged[-1]\n        # Overlap or shared endpoint when the current start is <= last_end.\n        if start <= last_end:\n            # Extend the previous interval only if the current end is larger.\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented a robust `merge_intervals` function that:\n\n- Handles empty inputs.\n- Avoids mutating the original list.\n- Sorts intervals and merges overlapping or adjacent ones.\n- Works with unsorted, duplicate, nested, and negative intervals.\n- Returns a new sorted list of merged intervals.\n\nAll reference tests now pass.",
+            "steps": 4,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_2e0da23d-831f-4a99-a256-378ea79b68d6",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": ""
+                },
+                "result": {
+                  "success": true,
+                  "result": "solution.py:1: \nsolution.py:2: def merge_intervals(intervals):\nsolution.py:3:     intervals.sort()\nsolution.py:4:     merged = [intervals[0]]\nsolution.py:5: \nsolution.py:6:     for start, end in intervals[1:]:\nsolution.py:7:         if start < merged[-1][1]:\nsolution.py:8:             merged[-1][1] = end\nsolution.py:9:         else:\nsolution.py:10:             merged.append([start, end])\nsolution.py:11: \nsolution.py:12:     return merged\ntest_solution.py:1: \ntest_solution.py:2: from solution import merge_intervals\ntest_solution.py:3: \ntest_solution.py:4: assert merge_intervals([]) == []\ntest_solution.py:5: assert merge_intervals([[1, 3]]) == [[1, 3]]\ntest_solution.py:6: assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]\ntest_solution.py:7: assert merge_intervals([[1, 4], [4, 5]]) == [[1, 5]]\ntest_solution.py:8: assert merge_intervals([[8, 10], [1, 3], [2, 6]]) == [[1, 6], [8, 10]]\ntest_solution.py:9: assert merge_intervals([[1, 10], [2, 3]]) == [[1, 10]]\ntest_solution.py:10: assert merge_intervals([[1, 3], [1, 3]]) == [[1, 3]]\ntest_solution.py:11: assert merge_intervals([[-10, -5], [-7, -2]]) == [[-10, -2]]\ntest_solution.py:12: assert merge_intervals([[1, 2], [3, 4]]) == [[1, 2], [3, 4]]\ntest_solution.py:13: \ntest_solution.py:14: original = [[5, 8], [1, 4], [3, 6]]\ntest_solution.py:15: expected = [item[:] for item in original]\ntest_solution.py:16: \ntest_solution.py:17: assert merge_intervals(original) == [[1, 8]]\ntest_solution.py:18: assert original == expected\ntest_solution.py:19: \ntest_solution.py:20: print(\"All reference tests passed\")"
+                },
+                "duration_seconds": 0.012517
+              },
+              {
+                "step": 2,
+                "tool": "write_file",
+                "tool_call_id": "fc_8e8fc058-b354-450f-93ca-a7ad532847a0",
+                "success": true,
+                "arguments": {
+                  "content": "def merge_intervals(intervals):\n    \"\"\"Return a new list of merged closed integer intervals.\n\n    The function does **not** modify the input ``intervals``. Intervals are\n    merged when they overlap or share an endpoint (e.g., ``[1, 4]`` and\n    ``[4, 5]`` become ``[1, 5]``). The result is sorted by the start of each\n    interval.\n\n    Args:\n        intervals (list[list[int]]): A list of ``[start, end]`` pairs where\n            ``start`` <= ``end``. The list may be empty, unsorted, contain\n            duplicates, nested intervals, or negative values.\n\n    Returns:\n        list[list[int]]: A new list with the merged intervals.\n    \"\"\"\n    # Guard against empty input early and avoid mutating the original list.\n    if not intervals:\n        return []\n\n    # Work on a shallow copy so the original list and its inner lists stay\n    # untouched. ``sorted`` returns a new list of the inner lists; we also copy\n    # each inner list to ensure complete immutability of the input.\n    sorted_intervals = sorted([list(pair) for pair in intervals], key=lambda x: x[0])\n\n    merged = []\n    for start, end in sorted_intervals:\n        if not merged:\n            merged.append([start, end])\n            continue\n        last_start, last_end = merged[-1]\n        # Overlap or shared endpoint when the current start is <= last_end.\n        if start <= last_end:\n            # Extend the previous interval only if the current end is larger.\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.003301
+              },
+              {
+                "step": 3,
+                "tool": "run_python",
+                "tool_call_id": "fc_2c8f3d8b-6498-4246-be1e-cbea75b8fd18",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 1.950452
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 4,
+        "remaining": 21,
+        "exhausted": false,
+        "usage": {
+          "coder": 4
+        }
+      },
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "balanced_parentheses",
+    "task_type": "generation",
+    "method": "direct_llm",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 1,
+    "budget": {
+      "max_calls": 1,
+      "used_calls": 1,
+      "remaining": 0,
+      "exhausted": true,
+      "usage": {
+        "direct_llm": 1
+      }
+    },
+    "tool_calls": 0,
+    "elapsed_seconds": 5.9168,
+    "reference_integrity": true,
+    "generated_code": "def is_balanced(s: str) -> bool:\n    \"\"\"\n    Check if the brackets in the string are balanced.\n\n    Supported brackets:\n        - parentheses: ()\n        - square brackets: []\n        - curly braces: {}\n\n    All other characters are ignored.\n\n    Parameters\n    ----------\n    s : str\n        Input string to be checked.\n\n    Returns\n    -------\n    bool\n        True if the brackets are correctly balanced and nested, False otherwise.\n    \"\"\"\n    # Mapping of closing to opening brackets\n    pairs = {')': '(', ']': '[', '}': '{'}\n    opening = set(pairs.values())\n\n    stack = []\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        # ignore any other character\n\n    return not stack",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 1,
+        "used_calls": 1,
+        "remaining": 0,
+        "exhausted": true,
+        "usage": {
+          "direct_llm": 1
+        }
+      },
+      "trace": [],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      },
+      "raw_response": "```python\ndef is_balanced(s: str) -> bool:\n    \"\"\"\n    Check if the brackets in the string are balanced.\n\n    Supported brackets:\n        - parentheses: ()\n        - square brackets: []\n        - curly braces: {}\n\n    All other characters are ignored.\n\n    Parameters\n    ----------\n    s : str\n        Input string to be checked.\n\n    Returns\n    -------\n    bool\n        True if the brackets are correctly balanced and nested, False otherwise.\n    \"\"\"\n    # Mapping of closing to opening brackets\n    pairs = {')': '(', ']': '[', '}': '{'}\n    opening = set(pairs.values())\n\n    stack = []\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        # ignore any other character\n\n    return not stack\n```"
+    }
+  },
+  {
+    "task_id": "balanced_parentheses",
+    "task_type": "generation",
+    "method": "single_agent",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 4,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 4,
+      "remaining": 21,
+      "exhausted": false,
+      "usage": {
+        "coder": 4
+      }
+    },
+    "tool_calls": 3,
+    "elapsed_seconds": 22.8784,
+    "reference_integrity": true,
+    "generated_code": "def is_balanced(s: str) -> bool:\n    \"\"\"Return True if the brackets in the string are balanced.\n\n    Considers parentheses '()', square brackets '[]', and curly braces '{}'.\n    All other characters are ignored.\n    \"\"\"\n    # Mapping of closing to opening brackets\n    pairs = {')': '(', ']': '[', '}': '{'}\n    opening = set(pairs.values())\n    stack = []\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        # ignore other characters\n    return not stack\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 4,
+        "remaining": 21,
+        "exhausted": false,
+        "usage": {
+          "coder": 4
+        }
+      },
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented `is_balanced` in **solution.py** to correctly check for balanced parentheses, brackets, and braces, ignoring other characters. All reference tests now pass.",
+            "steps": 4,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_533dbe3c-4ef3-4120-bef8-21efba86beb8",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": ""
+                },
+                "result": {
+                  "success": true,
+                  "result": "test_solution.py:1: \ntest_solution.py:2: from solution import is_balanced\ntest_solution.py:3: \ntest_solution.py:4: assert is_balanced(\"\") is True\ntest_solution.py:5: assert is_balanced(\"()\") is True\ntest_solution.py:6: assert is_balanced(\"()[]{}\") is True\ntest_solution.py:7: assert is_balanced(\"([{}])\") is True\ntest_solution.py:8: assert is_balanced(\"(]\") is False\ntest_solution.py:9: assert is_balanced(\"([)]\") is False\ntest_solution.py:10: assert is_balanced(\"(\") is False\ntest_solution.py:11: assert is_balanced(\")\") is False\ntest_solution.py:12: assert is_balanced(\"a+(b*c)\") is True\ntest_solution.py:13: assert is_balanced(\"abc\") is True\ntest_solution.py:14: assert is_balanced(\"{[}\") is False\ntest_solution.py:15: assert is_balanced(\"(()())\") is True\ntest_solution.py:16: \ntest_solution.py:17: print(\"All reference tests passed\")"
+                },
+                "duration_seconds": 0.008977
+              },
+              {
+                "step": 2,
+                "tool": "write_file",
+                "tool_call_id": "fc_0c9817d0-9840-4875-90b0-a0f6f3f6fce7",
+                "success": true,
+                "arguments": {
+                  "content": "def is_balanced(s: str) -> bool:\n    \"\"\"Return True if the brackets in the string are balanced.\n\n    Considers parentheses '()', square brackets '[]', and curly braces '{}'.\n    All other characters are ignored.\n    \"\"\"\n    # Mapping of closing to opening brackets\n    pairs = {')': '(', ']': '[', '}': '{'}\n    opening = set(pairs.values())\n    stack = []\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        # ignore other characters\n    return not stack\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.002954
+              },
+              {
+                "step": 3,
+                "tool": "run_python",
+                "tool_call_id": "fc_6c1d6b48-189e-44d1-8af0-2c684f795507",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 2.340043
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "balanced_parentheses",
+    "task_type": "generation",
+    "method": "mas_tracegate",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 4,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 4,
+      "remaining": 21,
+      "exhausted": false,
+      "usage": {
+        "coder": 4
+      }
+    },
+    "tool_calls": 3,
+    "elapsed_seconds": 32.1601,
+    "reference_integrity": true,
+    "generated_code": "def is_balanced(s: str) -> bool:\n    \"\"\"Return True if the brackets in the string are balanced.\n\n    The function considers three types of brackets: parentheses (), square brackets []\n    and curly braces {}. All other characters are ignored. An empty string is considered\n    balanced.\n    \"\"\"\n    # Mapping of closing to opening brackets\n    pairs = {')': '(', ']': '[', '}': '{'}\n    opening = set(pairs.values())\n    stack = []\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        # ignore other characters\n    return not stack\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented `is_balanced` in **solution.py** to correctly check for balanced parentheses, brackets, and braces, ignoring other characters. All reference tests now pass.",
+            "steps": 4,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_e896e087-0fc7-4b2e-8360-3110bffe25bb",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": ""
+                },
+                "result": {
+                  "success": true,
+                  "result": "test_solution.py:1: \ntest_solution.py:2: from solution import is_balanced\ntest_solution.py:3: \ntest_solution.py:4: assert is_balanced(\"\") is True\ntest_solution.py:5: assert is_balanced(\"()\") is True\ntest_solution.py:6: assert is_balanced(\"()[]{}\") is True\ntest_solution.py:7: assert is_balanced(\"([{}])\") is True\ntest_solution.py:8: assert is_balanced(\"(]\") is False\ntest_solution.py:9: assert is_balanced(\"([)]\") is False\ntest_solution.py:10: assert is_balanced(\"(\") is False\ntest_solution.py:11: assert is_balanced(\")\") is False\ntest_solution.py:12: assert is_balanced(\"a+(b*c)\") is True\ntest_solution.py:13: assert is_balanced(\"abc\") is True\ntest_solution.py:14: assert is_balanced(\"{[}\") is False\ntest_solution.py:15: assert is_balanced(\"(()())\") is True\ntest_solution.py:16: \ntest_solution.py:17: print(\"All reference tests passed\")"
+                },
+                "duration_seconds": 0.006497
+              },
+              {
+                "step": 2,
+                "tool": "write_file",
+                "tool_call_id": "fc_10f253fa-28dd-4418-a500-74c15bfab41f",
+                "success": true,
+                "arguments": {
+                  "content": "def is_balanced(s: str) -> bool:\n    \"\"\"Return True if the brackets in the string are balanced.\n\n    The function considers three types of brackets: parentheses (), square brackets []\n    and curly braces {}. All other characters are ignored. An empty string is considered\n    balanced.\n    \"\"\"\n    # Mapping of closing to opening brackets\n    pairs = {')': '(', ']': '[', '}': '{'}\n    opening = set(pairs.values())\n    stack = []\n    for ch in s:\n        if ch in opening:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        # ignore other characters\n    return not stack\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.002981
+              },
+              {
+                "step": 3,
+                "tool": "run_python",
+                "tool_call_id": "fc_32373bbf-f72a-4f02-9ea3-1ee08fcf47f5",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 1.801688
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 4,
+        "remaining": 21,
+        "exhausted": false,
+        "usage": {
+          "coder": 4
+        }
+      },
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "binary_search",
+    "task_type": "repair",
+    "method": "direct_llm",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 1,
+    "budget": {
+      "max_calls": 1,
+      "used_calls": 1,
+      "remaining": 0,
+      "exhausted": true,
+      "usage": {
+        "direct_llm": 1
+      }
+    },
+    "tool_calls": 0,
+    "elapsed_seconds": 12.5999,
+    "reference_integrity": true,
+    "generated_code": "def binary_search(arr, target):\n    \"\"\"\n    Perform a binary search to find the first occurrence of `target` in a sorted list `arr`.\n\n    Parameters\n    ----------\n    arr : list\n        A list of elements sorted in ascending order.\n    target : Any\n        The value to search for.\n\n    Returns\n    -------\n    int\n        The index of the first occurrence of `target` if it exists, otherwise -1.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    first_index = -1\n\n    while left <= right:\n        mid = (left + right) // 2\n\n        if arr[mid] == target:\n            # Record the index and continue searching to the left\n            first_index = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return first_index",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 1,
+        "used_calls": 1,
+        "remaining": 0,
+        "exhausted": true,
+        "usage": {
+          "direct_llm": 1
+        }
+      },
+      "trace": [],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      },
+      "raw_response": "```python\ndef binary_search(arr, target):\n    \"\"\"\n    Perform a binary search to find the first occurrence of `target` in a sorted list `arr`.\n\n    Parameters\n    ----------\n    arr : list\n        A list of elements sorted in ascending order.\n    target : Any\n        The value to search for.\n\n    Returns\n    -------\n    int\n        The index of the first occurrence of `target` if it exists, otherwise -1.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    first_index = -1\n\n    while left <= right:\n        mid = (left + right) // 2\n\n        if arr[mid] == target:\n            # Record the index and continue searching to the left\n            first_index = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return first_index\n```"
+    }
+  },
+  {
+    "task_id": "binary_search",
+    "task_type": "repair",
+    "method": "single_agent",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 5,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 5,
+      "remaining": 20,
+      "exhausted": false,
+      "usage": {
+        "coder": 5
+      }
+    },
+    "tool_calls": 4,
+    "elapsed_seconds": 38.5246,
+    "reference_integrity": true,
+    "generated_code": "def binary_search(arr, target):\n    \"\"\"Return the index of the first occurrence of target in a sorted array.\n    If target is not present, return -1. Runs in O(log n) time.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            result = mid  # possible first occurrence, continue searching left side\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 5,
+        "remaining": 20,
+        "exhausted": false,
+        "usage": {
+          "coder": 5
+        }
+      },
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented a correct binary search that returns the first occurrence index of the target or -1 if absent, maintaining O(log n) complexity and preserving input array. All reference tests now pass.",
+            "steps": 5,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_8ff90721-6008-412b-8af0-15be18824a12",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": "binary_search"
+                },
+                "result": {
+                  "success": true,
+                  "result": "solution.py:2: def binary_search(arr, target):\ntest_solution.py:2: from solution import binary_search\ntest_solution.py:4: assert binary_search([], 1) == -1\ntest_solution.py:5: assert binary_search([5], 5) == 0\ntest_solution.py:6: assert binary_search([5], 2) == -1\ntest_solution.py:7: assert binary_search([1, 2, 3, 4, 5], 1) == 0\ntest_solution.py:8: assert binary_search([1, 2, 3, 4, 5], 5) == 4\ntest_solution.py:9: assert binary_search([1, 2, 3, 4, 5], 3) == 2\ntest_solution.py:10: assert binary_search([1, 2, 3], 8) == -1\ntest_solution.py:11: assert binary_search([1, 2, 2, 2, 3], 2) == 1\ntest_solution.py:12: assert binary_search([7, 7, 7, 7], 7) == 0\ntest_solution.py:13: assert binary_search([-5, -3, -1, 0], -3) == 1\ntest_solution.py:18: assert binary_search(arr, 2) == 1"
+                },
+                "duration_seconds": 0.023063
+              },
+              {
+                "step": 2,
+                "tool": "read_file",
+                "tool_call_id": "fc_c1111671-2a33-4f31-8dac-dd1654584a89",
+                "success": true,
+                "arguments": {
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "\ndef binary_search(arr, target):\n    left = 0\n    right = len(arr) - 1\n\n    while left < right:\n        mid = (left + right) // 2\n\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return -1\n"
+                },
+                "duration_seconds": 0.001512
+              },
+              {
+                "step": 3,
+                "tool": "write_file",
+                "tool_call_id": "fc_26bb9e10-c877-48d0-a97d-e60c28087632",
+                "success": true,
+                "arguments": {
+                  "content": "def binary_search(arr, target):\n    \"\"\"Return the index of the first occurrence of target in a sorted array.\n    If target is not present, return -1. Runs in O(log n) time.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            result = mid  # possible first occurrence, continue searching left side\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.002621
+              },
+              {
+                "step": 4,
+                "tool": "run_python",
+                "tool_call_id": "fc_9cc2805f-3f23-4a71-9a65-d9dfdb7073ae",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 2.417105
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "binary_search",
+    "task_type": "repair",
+    "method": "mas_tracegate",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 5,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 5,
+      "remaining": 20,
+      "exhausted": false,
+      "usage": {
+        "coder": 5
+      }
+    },
+    "tool_calls": 4,
+    "elapsed_seconds": 43.1741,
+    "reference_integrity": true,
+    "generated_code": "def binary_search(arr, target):\n    \"\"\"Return the index of the first occurrence of target in a sorted array.\n\n    Uses binary search (O(log n)) without modifying the input array.\n    If the target is not present, returns -1.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            # Record this index and continue searching left half for first occurrence\n            result = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented a correct binary search that returns the first occurrence index of the target, runs in O(log n), and leaves the input unchanged. All reference tests now pass.",
+            "steps": 5,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_7a1345c0-4a26-4864-ae08-bbf177b04454",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": "binary_search"
+                },
+                "result": {
+                  "success": true,
+                  "result": "solution.py:2: def binary_search(arr, target):\ntest_solution.py:2: from solution import binary_search\ntest_solution.py:4: assert binary_search([], 1) == -1\ntest_solution.py:5: assert binary_search([5], 5) == 0\ntest_solution.py:6: assert binary_search([5], 2) == -1\ntest_solution.py:7: assert binary_search([1, 2, 3, 4, 5], 1) == 0\ntest_solution.py:8: assert binary_search([1, 2, 3, 4, 5], 5) == 4\ntest_solution.py:9: assert binary_search([1, 2, 3, 4, 5], 3) == 2\ntest_solution.py:10: assert binary_search([1, 2, 3], 8) == -1\ntest_solution.py:11: assert binary_search([1, 2, 2, 2, 3], 2) == 1\ntest_solution.py:12: assert binary_search([7, 7, 7, 7], 7) == 0\ntest_solution.py:13: assert binary_search([-5, -3, -1, 0], -3) == 1\ntest_solution.py:18: assert binary_search(arr, 2) == 1"
+                },
+                "duration_seconds": 0.008197
+              },
+              {
+                "step": 2,
+                "tool": "read_file",
+                "tool_call_id": "fc_f116e2a0-dc0a-46fb-89bc-cf1daa7d948b",
+                "success": true,
+                "arguments": {
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "\ndef binary_search(arr, target):\n    left = 0\n    right = len(arr) - 1\n\n    while left < right:\n        mid = (left + right) // 2\n\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return -1\n"
+                },
+                "duration_seconds": 0.001632
+              },
+              {
+                "step": 3,
+                "tool": "write_file",
+                "tool_call_id": "fc_9f42d397-efe6-4c40-a1d3-6845b99ca58c",
+                "success": true,
+                "arguments": {
+                  "content": "def binary_search(arr, target):\n    \"\"\"Return the index of the first occurrence of target in a sorted array.\n\n    Uses binary search (O(log n)) without modifying the input array.\n    If the target is not present, returns -1.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            # Record this index and continue searching left half for first occurrence\n            result = mid\n            right = mid - 1\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.00252
+              },
+              {
+                "step": 4,
+                "tool": "run_python",
+                "tool_call_id": "fc_cd633f1e-2e3c-4e44-a220-349cd6269982",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 1.884937
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 5,
+        "remaining": 20,
+        "exhausted": false,
+        "usage": {
+          "coder": 5
+        }
+      },
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "shortest_path",
+    "task_type": "generation",
+    "method": "direct_llm",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 1,
+    "budget": {
+      "max_calls": 1,
+      "used_calls": 1,
+      "remaining": 0,
+      "exhausted": true,
+      "usage": {
+        "direct_llm": 1
+      }
+    },
+    "tool_calls": 0,
+    "elapsed_seconds": 7.5415,
+    "reference_integrity": true,
+    "generated_code": "import heapq\nfrom typing import Any, Dict, List, Tuple, Optional\n\n\ndef shortest_path(\n    graph: Dict[Any, List[Tuple[Any, float]]],\n    start: Any,\n    end: Any,\n) -> Optional[float]:\n    \"\"\"\n    Compute the minimum total weight of a path from `start` to `end` in a directed\n    graph with non‑negative edge weights.\n\n    Parameters\n    ----------\n    graph :\n        Mapping from a node to a list of (neighbor, weight) tuples.\n        Nodes without outgoing edges may be absent from the dictionary.\n    start :\n        The source node.\n    end :\n        The destination node.\n\n    Returns\n    -------\n    float or None\n        The total weight of the shortest path, or ``None`` if `end` cannot be\n        reached from `start`. Returns ``0`` when ``start == end`` regardless of\n        the graph contents.\n    \"\"\"\n    # Trivial case\n    if start == end:\n        return 0\n\n    # Dijkstra's algorithm\n    dist: Dict[Any, float] = {start: 0}\n    heap: List[Tuple[float, Any]] = [(0, start)]\n\n    while heap:\n        cur_dist, node = heapq.heappop(heap)\n\n        # If we have already found a better path to this node, skip it\n        if cur_dist != dist.get(node, float(\"inf\")):\n            continue\n\n        # Destination reached\n        if node == end:\n            return cur_dist\n\n        # No outgoing edges – treat as empty list\n        for neighbor, weight in graph.get(node, []):\n            new_dist = cur_dist + weight\n            if new_dist < dist.get(neighbor, float(\"inf\")):\n                dist[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    # End was never reached\n    return None",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 1,
+        "used_calls": 1,
+        "remaining": 0,
+        "exhausted": true,
+        "usage": {
+          "direct_llm": 1
+        }
+      },
+      "trace": [],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      },
+      "raw_response": "```python\nimport heapq\nfrom typing import Any, Dict, List, Tuple, Optional\n\n\ndef shortest_path(\n    graph: Dict[Any, List[Tuple[Any, float]]],\n    start: Any,\n    end: Any,\n) -> Optional[float]:\n    \"\"\"\n    Compute the minimum total weight of a path from `start` to `end` in a directed\n    graph with non‑negative edge weights.\n\n    Parameters\n    ----------\n    graph :\n        Mapping from a node to a list of (neighbor, weight) tuples.\n        Nodes without outgoing edges may be absent from the dictionary.\n    start :\n        The source node.\n    end :\n        The destination node.\n\n    Returns\n    -------\n    float or None\n        The total weight of the shortest path, or ``None`` if `end` cannot be\n        reached from `start`. Returns ``0`` when ``start == end`` regardless of\n        the graph contents.\n    \"\"\"\n    # Trivial case\n    if start == end:\n        return 0\n\n    # Dijkstra's algorithm\n    dist: Dict[Any, float] = {start: 0}\n    heap: List[Tuple[float, Any]] = [(0, start)]\n\n    while heap:\n        cur_dist, node = heapq.heappop(heap)\n\n        # If we have already found a better path to this node, skip it\n        if cur_dist != dist.get(node, float(\"inf\")):\n            continue\n\n        # Destination reached\n        if node == end:\n            return cur_dist\n\n        # No outgoing edges – treat as empty list\n        for neighbor, weight in graph.get(node, []):\n            new_dist = cur_dist + weight\n            if new_dist < dist.get(neighbor, float(\"inf\")):\n                dist[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    # End was never reached\n    return None\n```"
+    }
+  },
+  {
+    "task_id": "shortest_path",
+    "task_type": "generation",
+    "method": "single_agent",
+    "repetition": 1,
+    "success": true,
+    "reason": "All reference tests passed",
+    "attempts": 1,
+    "repair_attempts": 0,
+    "llm_calls": 4,
+    "budget": {
+      "max_calls": 25,
+      "used_calls": 4,
+      "remaining": 21,
+      "exhausted": false,
+      "usage": {
+        "coder": 4
+      }
+    },
+    "tool_calls": 3,
+    "elapsed_seconds": 33.3444,
+    "reference_integrity": true,
+    "generated_code": "import heapq\nfrom typing import Any, Dict, List, Tuple, Optional\n\ndef shortest_path(graph: Dict[Any, List[Tuple[Any, float]]], start: Any, end: Any) -> Optional[float]:\n    \"\"\"Return the minimum total weight from start to end in a directed graph.\n\n    The graph is represented as a dictionary mapping each node to a list of\n    (neighbor, weight) tuples. Edge weights are non‑negative. The function does\n    not modify the input graph.\n\n    If ``start == end`` the distance is ``0`` regardless of whether the node is\n    present in the graph. If the destination cannot be reached, ``None`` is\n    returned.\n    \"\"\"\n    # Trivial case\n    if start == end:\n        return 0\n\n    # Dijkstra's algorithm\n    # distances holds the best known distance to each node discovered so far\n    distances: Dict[Any, float] = {start: 0}\n    # priority queue of (distance, node)\n    heap: List[Tuple[float, Any]] = [(0, start)]\n    visited = set()\n\n    while heap:\n        cur_dist, node = heapq.heappop(heap)\n        if node in visited:\n            continue\n        visited.add(node)\n\n        # If we reached the target, we can return the distance\n        if node == end:\n            return cur_dist\n\n        # Get outgoing edges; if node not in graph, it has no neighbors\n        for neighbor, weight in graph.get(node, []):\n            if weight < 0:\n                # According to the specification weights are non‑negative,\n                # but we guard against accidental negative values.\n                continue\n            new_dist = cur_dist + weight\n            # If we have not seen neighbor before or found a shorter path\n            if neighbor not in distances or new_dist < distances[neighbor]:\n                distances[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    # If we exit the loop without returning, end is unreachable\n    return None\n",
+    "details": {
+      "success": true,
+      "reason": "All reference tests passed",
+      "attempts": 1,
+      "budget": {
+        "max_calls": 25,
+        "used_calls": 4,
+        "remaining": 21,
+        "exhausted": false,
+        "usage": {
+          "coder": 4
+        }
+      },
+      "trace": [
+        {
+          "attempt": 1,
+          "stage": "coding",
+          "result": {
+            "agent": "coder",
+            "success": true,
+            "answer": "Implemented Dijkstra's algorithm in **solution.py** to compute the shortest path weight in a directed graph with non‑negative edge weights. Handles trivial cases, ensures the graph remains unchanged, and returns `None` when the destination is unreachable. All reference tests now pass.",
+            "steps": 4,
+            "trace": [
+              {
+                "step": 1,
+                "tool": "grep",
+                "tool_call_id": "fc_28e974c7-c31f-4085-b015-d1af1ddf68cf",
+                "success": true,
+                "arguments": {
+                  "path": "",
+                  "pattern": ""
+                },
+                "result": {
+                  "success": true,
+                  "result": "test_solution.py:1: \ntest_solution.py:2: from copy import deepcopy\ntest_solution.py:3: from solution import shortest_path\ntest_solution.py:4: \ntest_solution.py:5: graph = {\ntest_solution.py:6:     \"A\": [(\"B\", 4), (\"C\", 1)],\ntest_solution.py:7:     \"B\": [(\"D\", 1)],\ntest_solution.py:8:     \"C\": [(\"B\", 2), (\"D\", 5)],\ntest_solution.py:9:     \"D\": [],\ntest_solution.py:10: }\ntest_solution.py:11: \ntest_solution.py:12: original = deepcopy(graph)\ntest_solution.py:13: \ntest_solution.py:14: assert shortest_path(graph, \"A\", \"D\") == 4\ntest_solution.py:15: assert shortest_path(graph, \"A\", \"B\") == 3\ntest_solution.py:16: assert shortest_path(graph, \"A\", \"A\") == 0\ntest_solution.py:17: assert shortest_path(graph, \"D\", \"A\") is None\ntest_solution.py:18: assert shortest_path(graph, \"A\", \"Z\") is None\ntest_solution.py:19: assert graph == original\ntest_solution.py:20: \ntest_solution.py:21: assert shortest_path({}, \"A\", \"B\") is None\ntest_solution.py:22: assert shortest_path({}, \"A\", \"A\") == 0\ntest_solution.py:23: \ntest_solution.py:24: assert shortest_path(\ntest_solution.py:25:     {\"A\": [(\"B\", 0)], \"B\": [(\"C\", 0)]},\ntest_solution.py:26:     \"A\", \"C\"\ntest_solution.py:27: ) == 0\ntest_solution.py:28: \ntest_solution.py:29: assert shortest_path(\ntest_solution.py:30:     {\"A\": [(\"B\", 2)], \"B\": [(\"A\", 1), (\"C\", 3)]},\ntest_solution.py:31:     \"A\", \"C\"\ntest_solution.py:32: ) == 5\ntest_solution.py:33: \ntest_solution.py:34: assert shortest_path(\ntest_solution.py:35:     {\"A\": [(\"B\", 10), (\"C\", 1)], \"C\": [(\"B\", 1)]},\ntest_solution.py:36:     \"A\", \"B\"\ntest_solution.py:37: ) == 2\ntest_solution.py:38: \ntest_solution.py:39: print(\"All reference tests passed\")"
+                },
+                "duration_seconds": 0.012136
+              },
+              {
+                "step": 2,
+                "tool": "write_file",
+                "tool_call_id": "fc_3218e224-cf41-4655-bfa2-41fbb9ba9d60",
+                "success": true,
+                "arguments": {
+                  "content": "import heapq\nfrom typing import Any, Dict, List, Tuple, Optional\n\ndef shortest_path(graph: Dict[Any, List[Tuple[Any, float]]], start: Any, end: Any) -> Optional[float]:\n    \"\"\"Return the minimum total weight from start to end in a directed graph.\n\n    The graph is represented as a dictionary mapping each node to a list of\n    (neighbor, weight) tuples. Edge weights are non‑negative. The function does\n    not modify the input graph.\n\n    If ``start == end`` the distance is ``0`` regardless of whether the node is\n    present in the graph. If the destination cannot be reached, ``None`` is\n    returned.\n    \"\"\"\n    # Trivial case\n    if start == end:\n        return 0\n\n    # Dijkstra's algorithm\n    # distances holds the best known distance to each node discovered so far\n    distances: Dict[Any, float] = {start: 0}\n    # priority queue of (distance, node)\n    heap: List[Tuple[float, Any]] = [(0, start)]\n    visited = set()\n\n    while heap:\n        cur_dist, node = heapq.heappop(heap)\n        if node in visited:\n            continue\n        visited.add(node)\n\n        # If we reached the target, we can return the distance\n        if node == end:\n            return cur_dist\n\n        # Get outgoing edges; if node not in graph, it has no neighbors\n        for neighbor, weight in graph.get(node, []):\n            if weight < 0:\n                # According to the specification weights are non‑negative,\n                # but we guard against accidental negative values.\n                continue\n            new_dist = cur_dist + weight\n            # If we have not seen neighbor before or found a shorter path\n            if neighbor not in distances or new_dist < distances[neighbor]:\n                distances[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    # If we exit the loop without returning, end is unreachable\n    return None\n",
+                  "path": "solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": "Written: solution.py"
+                },
+                "duration_seconds": 0.00303
+              },
+              {
+                "step": 3,
+                "tool": "run_python",
+                "tool_call_id": "fc_2b7cabf9-614a-4729-a9bd-6fd008ea1747",
+                "success": true,
+                "arguments": {
+                  "path": "test_solution.py"
+                },
+                "result": {
+                  "success": true,
+                  "result": {
+                    "exit_code": 0,
+                    "stdout": "All reference tests passed\n",
+                    "stderr": "",
+                    "timed_out": false
+                  }
+                },
+                "duration_seconds": 2.374378
+              }
+            ]
+          }
+        },
+        {
+          "attempt": 1,
+          "stage": "evaluation",
+          "result": {
+            "accepted": true,
+            "reason": "All reference tests passed",
+            "integrity": {
+              "valid": true,
+              "changed": [],
+              "missing": []
+            },
+            "executions": [
+              {
+                "file": "test_solution.py",
+                "evidence": {
+                  "exit_code": 0,
+                  "stdout": "All reference tests passed\n",
+                  "stderr": "",
+                  "timed_out": false
+                },
+                "decision": {
+                  "accepted": true,
+                  "reason": "Execution completed successfully"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "evaluation": {
+        "accepted": true,
+        "reason": "All reference tests passed",
+        "integrity": {
+          "valid": true,
+          "changed": [],
+          "missing": []
+        },
+        "executions": [
+          {
+            "file": "test_solution.py",
+            "evidence": {
+              "exit_code": 0,
+              "stdout": "All reference tests passed\n",
+              "stderr": "",
+              "timed_out": false
+            },
+            "decision": {
+              "accepted": true,
+              "reason": "Execution completed successfully"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "shortest_path",
+    "task_type": "generation",
+    "method": "mas_tracegate",
+    "repetition": 1,
+    "success": null,
+    "error_type": "BadRequestError",
+    "error": "Error code: 400 - {'error': {'message': \"Tool call validation failed: tool call validation failed: attempted to call tool 'open_file' which was not in request.tools\", 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'failed_generation': '{\"name\": \"open_file\", \"arguments\": {\"path\":\"test_solution.py\",\"line_start\":1,\"line_end\":400}}'}}"
+  }
+]
